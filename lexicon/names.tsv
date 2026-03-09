@@ -1,0 +1,10 @@
+# names.tsv — protected proper names (one per line, lowercase)
+# These will not be normalized beyond editorial cleanup
+иван
+мария
+петр
+пётр
+анна
+николай
+александр
+владимир

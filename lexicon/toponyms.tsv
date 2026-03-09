@@ -1,0 +1,5 @@
+# toponyms.tsv — protected place names (one per line, lowercase)
+# These will not be normalized beyond editorial cleanup
+москва
+петербург
+новгород

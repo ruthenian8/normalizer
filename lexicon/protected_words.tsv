@@ -1,0 +1,18 @@
+# protected_words.tsv — tokens that should not be normalised beyond cleanup
+# One word per line (lowercase)
+# Standard Russian function words and pronouns (already standard)
+не
+ни
+в
+на
+и
+а
+но
+что
+это
+он
+она
+они
+мы
+вы
+я

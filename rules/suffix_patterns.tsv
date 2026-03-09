@@ -1,0 +1,13 @@
+# suffix_patterns.tsv — licensed suffix correspondences
+# format: input_suffix	output_suffix	pos_class	weight
+# Reflexive endings
+етца	ется	verb	0.0
+итца	ится	verb	0.0
+ытца	ыться	verb	0.5
+имси	имся	verb	0.0
+ися	иться	verb	0.5
+тца	ться	verb	1.0
+# Genitive plural -оф → -ов
+оф	ов	noun_gen_pl	0.5
+# Short adjective colloquial
+ого	ого	adj	0.0
