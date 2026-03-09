@@ -1,0 +1,34 @@
+# editorial_symbols.tsv — characters/strings to delete or normalise
+# format: input_char	action	output_char
+# action: delete | replace
+# Combining marks to delete
+\u0301	delete
+\u0300	delete
+\u0302	delete
+\u0303	delete
+\u0304	delete
+\u0306	delete
+\u0307	delete
+\u0308	delete
+\u030B	delete
+\u030C	delete
+\u0311	delete
+\u0323	delete
+\u0325	delete
+\u0331	delete
+# Apostrophe-like joiners/artifacts
+\u200b	delete
+\u200c	delete
+\u200d	delete
+\uFEFF	delete
+# Normalise dashes
+\u2013	replace	\u2014
+# Normalise ellipsis
+...	replace	…
+# Asterisk (editorial mark inside words)
+*	delete
+# Normalise left/right double quotes
+\u201c	replace	«
+\u201d	replace	»
+\u201e	replace	«
+\u201f	replace	»

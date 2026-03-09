@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dialnorm"
+version = "0.1.0"
+description = "Finite-state normalizer for Russian dialectal speech transcripts"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.9"
+dependencies = [
+    "pynini>=2.1.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov",
+]
+
+[project.scripts]
+dialnorm = "normalizer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["normalizer*"]
+
+[tool.setuptools.package-data]
+normalizer = ["../lexicon/*.tsv", "../rules/*.tsv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,16 @@
+# grapheme_patterns.tsv — safe graphemic rewrite patterns
+# format: input_pattern	output	context	weight
+# context: word_initial | word_final | anywhere | word_internal
+# Affricate notation: чц cluster → ч
+чц	ч	anywhere	0.0
+# ф→в family (safe word-initial prefixes)
+фс	вс	word_initial	0.0
+фто	вто	word_initial	0.0
+фста	вста	word_initial	0.0
+фстр	встр	word_initial	0.0
+фши	вши	word_initial	0.0
+фшир	вшир	word_initial	0.0
+# Suffix: -оф → -ов
+оф	ов	word_final	0.5
+# Suffix: -кофь → -ковь (e.g. церкофь → церковь)
+кофь	ковь	word_final	0.0

@@ -1,0 +1,7 @@
+# ambiguous.tsv — forms with multiple weighted candidates
+# dialect_form	standard_form	weight
+паскальная	пасхальная	0.5
+паскальная	паскальная	1.0
+один	один	0.0
+ни один	не один	0.5
+ни один	ни один	0.0
