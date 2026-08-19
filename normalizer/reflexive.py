@@ -25,6 +25,8 @@ from __future__ import annotations
 
 import re
 
+from normalizer.casing import restore_case as _restore_case
+
 # Minimum base length before a suffix can be stripped (avoids over-short forms)
 _MIN_BASE = 3
 
@@ -82,8 +84,3 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
             seen[form] = w
     return sorted(seen.items(), key=lambda kv: kv[1])
 
-
-def _restore_case(original: str, rewritten: str) -> str:
-    if original and original[0].isupper() and rewritten:
-        return rewritten[0].upper() + rewritten[1:]
-    return rewritten

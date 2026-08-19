@@ -77,3 +77,52 @@ class TestNoChange:
     def test_punctuation_preserved(self):
         text = "слово, другое."
         assert clean_text(text) == text
+
+
+class TestBackslashStressMarkRemoval:
+    """Some transcripts mark stress with a literal backslash glued right
+    after the stressed letter (e.g. "сло\\во") instead of a combining
+    acute accent."""
+
+    def test_backslash_mid_word(self):
+        assert clean_text("сло\\во") == "слово"
+
+    def test_backslash_before_punctuation(self):
+        assert clean_text("узна\\ть, ду\\маю,") == "узнать, думаю,"
+
+    def test_backslash_before_space(self):
+        assert clean_text("могу\\ узнать") == "могу узнать"
+
+
+class TestNonSyllabicLMarker:
+    """"у%" at the end of a word marks the non-syllabic "л" glide (e.g.
+    "быу%" for "был", "пришёу%" for "пришёл") and must be restored to "л"."""
+
+    def test_byu_percent(self):
+        assert clean_text("быу%") == "был"
+
+    def test_prishyou_percent(self):
+        assert clean_text("пришёу%") == "пришёл"
+
+    def test_combined_with_backslash(self):
+        # Backslash stress mark glued right before the "у%" marker.
+        assert clean_text("узна\\у%") == "узнал"
+
+
+class TestPhoneticMarkerRemoval:
+    """"+"/"_" glued between letters mark affricate/drawled pronunciation
+    (e.g. "чц+ево" for "чего", "не_т" for "нет") and must be deleted so the
+    surrounding halves rejoin into a single word."""
+
+    def test_plus_marker_removed(self):
+        assert clean_text("ничц+ево") == "ничцево"
+
+    def test_underscore_marker_removed(self):
+        assert clean_text("не_т") == "нет"
+
+    def test_underscore_marker_removed_mid_word(self):
+        assert clean_text("коне_чно") == "конечно"
+
+    def test_standalone_plus_not_removed(self):
+        # Not glued between Cyrillic letters — leave untouched.
+        assert clean_text("2 + 2") == "2 + 2"

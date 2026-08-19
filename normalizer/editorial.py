@@ -2,8 +2,10 @@
 editorial.py — Unicode and editorial mark cleanup (Layer 1).
 
 Removes prosodic/editorial annotations (stress marks, combining macron-like
-characters, asterisks), normalises quotes, hyphens, ellipsis and whitespace
-so that downstream modules see a clean Cyrillic surface string.
+characters, backslash stress marks, asterisks, in-word ``+``/``_`` phonetic
+markers, ``у%`` non-syllabic "л" markers), normalises quotes, hyphens,
+ellipsis and whitespace so that downstream modules see a clean Cyrillic
+surface string.
 """
 
 import re
@@ -69,7 +71,10 @@ def clean_text(text: str) -> str:
     4. Apply character-level replacements (dashes, quotes).
     5. Replace literal ``...`` with ``…``.
     6. Delete editorial asterisks (those not surrounded by alphanumerics
-       on both sides — i.e. not multiplication signs in formulae).
+       on both sides — i.e. not multiplication signs in formulae), rejoin
+       in-word ``+``/``_`` phonetic markers, restore word-final ``у%``
+       (non-syllabic "л") to ``л``, and delete literal backslash stress
+       marks glued after a letter.
     7. Collapse runs of whitespace.
     """
     # Step 1: NFC composition — precomposes ё, й, etc.
@@ -101,6 +106,30 @@ def clean_text(text: str) -> str:
     # Also remove * that appears to be a diacritic within a word
     # (surrounded by Cyrillic letters).
     text = re.sub(r"(?<=[а-яёА-ЯЁ])\*(?=[а-яёА-ЯЁ])", "", text)
+
+    # Step 6b: delete in-word phonetic markers ``+`` and ``_``.
+    # Dialect transcripts mark an affricate/drawled pronunciation with a
+    # ``+`` or ``_`` glued between two letters of the same word (e.g.
+    # ``чц+ево`` for "чего", ``не_т`` for "нет").  These are not
+    # tokenisation boundaries: delete the marker so the two halves are
+    # re-joined into a single word before tokenisation/lexicon lookup.
+    text = re.sub(r"(?<=[а-яёА-ЯЁ])[+_](?=[а-яёА-ЯЁ])", "", text)
+
+    # Step 6c: delete literal backslash stress marks.
+    # Some transcripts mark stress with a plain backslash glued right
+    # after the stressed letter (e.g. "сло\во") instead of a combining
+    # acute accent.  Delete it wherever it directly follows a Cyrillic
+    # letter, regardless of what follows (letter, punctuation, space).
+    # This must run before the "у%" rule below, since the backslash may
+    # sit between the stressed vowel and a following "у%" marker
+    # (e.g. "узна\у%").
+    text = re.sub(r"(?<=[а-яёА-ЯЁ])\\", "", text)
+
+    # Step 6d: word-final non-syllabic "л" marker.
+    # Some transcripts render the coda "л" (as in "был", "пришёл") as a
+    # non-syllabic "у" glide, flagged with a trailing "%" (e.g. "быу%" for
+    # "был", "пришёу%" for "пришёл").  Restore the standard "л" spelling.
+    text = re.sub(r"(?<=[а-яёА-ЯЁ])у%", "л", text)
 
     # Step 7: collapse whitespace
     text = re.sub(r"[ \t]+", " ", text)

@@ -21,6 +21,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from normalizer.casing import restore_case as _restore_case
+
 _LEXICON_PATH = Path(__file__).parent.parent / "lexicon" / "dialect_to_standard.tsv"
 
 # Words that start with genuine ф that must not be rewritten.
@@ -79,11 +81,11 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
     # 1. Exact lexical override
     if lower in _LEXICAL_OVERRIDES:
         tgt, w = _LEXICAL_OVERRIDES[lower]
-        candidates.append((tgt, w))
+        candidates.append((_restore_case(token, tgt), w))
 
     # 2. Standalone preposition ф → в
     if lower == "ф":
-        candidates.append(("в", 0.0))
+        candidates.append((_restore_case(token, "в"), 0.0))
 
     # 3. Word-initial фс → вс
     if lower.startswith("фс") and lower not in _GENUINE_F_WORDS:
@@ -107,7 +109,7 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
 
     # 7. Word-final протиф → против  (handled by lexical, but safety net)
     if lower == "протиф":
-        candidates.append(("против", 0.0))
+        candidates.append((_restore_case(token, "против"), 0.0))
 
     # 8. Licensed suffix -оф → -ов (weight 0.5 — productive but uncertain)
     # Only apply when the word ends in consonant+оф (genitive plural pattern)
@@ -130,9 +132,3 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
             seen[form] = w
     return sorted(seen.items(), key=lambda kv: kv[1])
 
-
-def _restore_case(original: str, rewritten: str) -> str:
-    """Apply capitalisation of *original* to *rewritten*."""
-    if original and original[0].isupper() and rewritten:
-        return rewritten[0].upper() + rewritten[1:]
-    return rewritten

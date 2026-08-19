@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from normalizer.casing import restore_case as _restore_case
+
 _LEXICON_PATH = Path(__file__).parent.parent / "lexicon" / "domain_church.tsv"
 
 
@@ -44,10 +46,13 @@ class LexicalHolidays:
 
     def normalize_token(self, token: str) -> list[tuple[str, float]]:
         lower = token.lower()
-        cands: list[tuple[str, float]] = list(self._table.get(lower, []))
+        cands: list[tuple[str, float]] = [
+            (_restore_case(token, tgt), w) for tgt, w in self._table.get(lower, [])
+        ]
         cands.append((token, 5.0))
         seen: dict[str, float] = {}
         for form, w in cands:
             if form not in seen or w < seen[form]:
                 seen[form] = w
         return sorted(seen.items(), key=lambda kv: kv[1])
+

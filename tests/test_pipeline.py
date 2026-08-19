@@ -227,8 +227,63 @@ class TestRegressionTranscriptLines:
             ("птичцка поёт", "птичка"),
             ("стращная неделя", "страшная"),
             ("церкофь большая", "церковь"),
+            # Phonetic "+"/"_" markers glued inside a word must be removed
+            # and the halves rejoined before further processing.
+            ("ничц+ево", "ничего"),
+            ("чц+его", "чего"),
+            ("Не_т", "Нет"),
+            ("Коне_чно", "Конечно"),
+            # Bracketed elicitation notes glued to a word must not gain
+            # spurious surrounding spaces.
+            ("Заго[в]еньё", "Заго[в]еньё"),
+            # Exact-match lexicon entries must preserve sentence-initial
+            # capitalisation instead of forcing lowercase.
+            ("Один день лета.", "Один день лета."),
+            # Literal backslash stress marks must be stripped.
+            ("сло\\во", "слово"),
+            ("узна\\ть", "узнать"),
+            # Word-final "у%" (non-syllabic "л" glide) must become "л".
+            ("быу%", "был"),
+            ("пришёу%", "пришёл"),
+            ("узна\\у%", "узнал"),
         ],
     )
     def test_regression(self, norm, input_text, expected_substring):
         result = norm.normalize_line(input_text)
         assert expected_substring in result, f"{input_text!r} → {result!r}"
+
+
+class TestFullDialectTranscript:
+    """End-to-end regression test for a full dialect transcript sample
+    combining backslash stress marks, "%"-flagged non-syllabic "л", the
+    "_" phonetic marker, ellipsis, dashes and quotes."""
+
+    RAW = (
+        "Выхожу\\, не могу\\ узна\\ть, ду\\маю, что за дере\\вня-то ле\\ший "
+        "знат. Го\\рки-то не ви\\дно, а Маре\\нник-то ви\\дно, э\\то… свою\\ "
+        "дере\\вню не узна\\у%. Ну вот кака\\я ерунда\\. Ну вот сижу\\, не "
+        "зна\\ю, чё… заку\\риу%. Пото\\м дак ведь он бочко\\м да оди\\н "
+        "уча\\сток-то испа\\хан быу%. О\\чень. Бочко\\м э\\то вчера\\ паха\\у% "
+        "сам же… то\\чно Маре\\нник. Подошё\\у%, два\\дцать ме\\тров го\\рка. "
+        "Прихожу\\ – Рого\\зина Ва\\лька жива\\ – на огоро\\де на меня\\ "
+        "глаза\\ дак вы\\тараш_ила: «Ты, – гът, – чё де\\лаешь?» Я гърю: "
+        "«Чай пить пришё\\у%». Она\\ гът: «Отку\\да?» – «Из ле\\су». Она\\ "
+        "ча\\йник поста\\вила, налива\\ет. «Дак ты то\\чно ча\\ю попи\\ть?»"
+    )
+
+    def test_no_leftover_editorial_marks(self, norm):
+        result = norm.normalize_line(self.RAW)
+        assert "\\" not in result
+        assert "%" not in result
+        assert "_" not in result
+
+    def test_lyu_vocalisation_restored(self, norm):
+        result = norm.normalize_line(self.RAW).lower()
+        for word in ("узнал", "закурил", "был", "пахал", "подошёл", "пришёл"):
+            assert word in result, f"expected {word!r} in {result!r}"
+
+    def test_dashes_and_quotes_preserved(self, norm):
+        result = norm.normalize_line(self.RAW)
+        assert "—" in result
+        assert "«" in result and "»" in result
+

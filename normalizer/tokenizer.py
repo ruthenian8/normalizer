@@ -88,26 +88,10 @@ def tokenize(text: str) -> list[Token]:
 def detokenize(tokens: list[Token]) -> str:
     """Reconstruct text from token list.
 
-    SPACE tokens are used verbatim to restore the original spacing.
-    If a SPACE token is absent between two non-SPACE tokens the
-    detokeniser inserts a single space.
+    SPACE tokens capture every whitespace run from the original text
+    verbatim, so faithful reconstruction is simply concatenation: no
+    space should ever be synthesised between two non-SPACE tokens that
+    were adjacent (without whitespace) in the source, e.g. ``Заго[в]еньё``
+    or ``не_т`` (the latter merged into a single WORD token upstream).
     """
-    parts: list[str] = []
-    prev_type: TokenType | None = None
-    for tok in tokens:
-        if tok.type == TokenType.SPACE:
-            parts.append(tok.text)
-            prev_type = TokenType.SPACE
-            continue
-        # Insert a space when two non-space tokens are adjacent and the
-        # preceding token was not a space.
-        if (
-            prev_type is not None
-            and prev_type != TokenType.SPACE
-            and prev_type != TokenType.DASH
-            and tok.type not in (TokenType.PUNCT, TokenType.DASH)
-        ):
-            parts.append(" ")
-        parts.append(tok.text)
-        prev_type = tok.type
-    return "".join(parts)
+    return "".join(tok.text for tok in tokens)
