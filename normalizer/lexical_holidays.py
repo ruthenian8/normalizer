@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from normalizer.casing import restore_case as _restore_case
+
 _LEXICON_PATH = Path(__file__).parent.parent / "lexicon" / "domain_church.tsv"
 
 
@@ -54,9 +56,3 @@ class LexicalHolidays:
                 seen[form] = w
         return sorted(seen.items(), key=lambda kv: kv[1])
 
-
-def _restore_case(original: str, rewritten: str) -> str:
-    """Apply the capitalisation of *original* to *rewritten*."""
-    if original and original[0].isupper() and rewritten:
-        return rewritten[0].upper() + rewritten[1:]
-    return rewritten
