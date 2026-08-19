@@ -44,10 +44,19 @@ class LexicalHolidays:
 
     def normalize_token(self, token: str) -> list[tuple[str, float]]:
         lower = token.lower()
-        cands: list[tuple[str, float]] = list(self._table.get(lower, []))
+        cands: list[tuple[str, float]] = [
+            (_restore_case(token, tgt), w) for tgt, w in self._table.get(lower, [])
+        ]
         cands.append((token, 5.0))
         seen: dict[str, float] = {}
         for form, w in cands:
             if form not in seen or w < seen[form]:
                 seen[form] = w
         return sorted(seen.items(), key=lambda kv: kv[1])
+
+
+def _restore_case(original: str, rewritten: str) -> str:
+    """Apply the capitalisation of *original* to *rewritten*."""
+    if original and original[0].isupper() and rewritten:
+        return rewritten[0].upper() + rewritten[1:]
+    return rewritten

@@ -53,7 +53,8 @@ class LexicalGeneral:
 
     def candidates(self, token: str) -> list[tuple[str, float]]:
         """Return (target, weight) candidates for *token* or empty list."""
-        return list(self._table.get(token.lower(), []))
+        entries = self._table.get(token.lower(), [])
+        return [(_restore_case(token, tgt), w) for tgt, w in entries]
 
     def normalize_token(self, token: str) -> list[tuple[str, float]]:
         """Return all candidates including identity fallback."""
@@ -64,3 +65,10 @@ class LexicalGeneral:
             if form not in seen or w < seen[form]:
                 seen[form] = w
         return sorted(seen.items(), key=lambda kv: kv[1])
+
+
+def _restore_case(original: str, rewritten: str) -> str:
+    """Apply the capitalisation of *original* to *rewritten*."""
+    if original and original[0].isupper() and rewritten:
+        return rewritten[0].upper() + rewritten[1:]
+    return rewritten

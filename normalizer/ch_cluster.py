@@ -58,7 +58,7 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
     # 1. Exact lexical override (highest confidence)
     if lower in _LEXICAL_OVERRIDES:
         tgt, w = _LEXICAL_OVERRIDES[lower]
-        candidates.append((tgt, w))
+        candidates.append((_restore_case(token, tgt), w))
 
     # 2. General rule: replace чц (+ any extra ц) with ч
     if _CLUSTER_RE.search(lower):
@@ -66,12 +66,10 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
         # Check if the rewritten form is itself an override
         if rewritten in _LEXICAL_OVERRIDES:
             tgt2, w2 = _LEXICAL_OVERRIDES[rewritten]
-            candidates.append((tgt2, w2))
+            candidates.append((_restore_case(token, tgt2), w2))
         else:
             # Restore original casing pattern if the input was capitalised
-            if token[0].isupper() and rewritten:
-                rewritten = rewritten[0].upper() + rewritten[1:]
-            candidates.append((rewritten, 0.5))
+            candidates.append((_restore_case(token, rewritten), 0.5))
 
     # 3. Identity fallback
     candidates.append((token, 5.0))
@@ -82,3 +80,10 @@ def normalize_token(token: str) -> list[tuple[str, float]]:
         if form not in seen or w < seen[form]:
             seen[form] = w
     return sorted(seen.items(), key=lambda kv: kv[1])
+
+
+def _restore_case(original: str, rewritten: str) -> str:
+    """Apply the capitalisation of *original* to *rewritten*."""
+    if original and original[0].isupper() and rewritten:
+        return rewritten[0].upper() + rewritten[1:]
+    return rewritten

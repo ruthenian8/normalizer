@@ -2,8 +2,9 @@
 editorial.py — Unicode and editorial mark cleanup (Layer 1).
 
 Removes prosodic/editorial annotations (stress marks, combining macron-like
-characters, asterisks), normalises quotes, hyphens, ellipsis and whitespace
-so that downstream modules see a clean Cyrillic surface string.
+characters, asterisks, in-word ``+``/``_`` phonetic markers), normalises
+quotes, hyphens, ellipsis and whitespace so that downstream modules see a
+clean Cyrillic surface string.
 """
 
 import re
@@ -101,6 +102,14 @@ def clean_text(text: str) -> str:
     # Also remove * that appears to be a diacritic within a word
     # (surrounded by Cyrillic letters).
     text = re.sub(r"(?<=[а-яёА-ЯЁ])\*(?=[а-яёА-ЯЁ])", "", text)
+
+    # Step 6b: delete in-word phonetic markers ``+`` and ``_``.
+    # Dialect transcripts mark an affricate/drawled pronunciation with a
+    # ``+`` or ``_`` glued between two letters of the same word (e.g.
+    # ``чц+ево`` for "чего", ``не_т`` for "нет").  These are not
+    # tokenisation boundaries: delete the marker so the two halves are
+    # re-joined into a single word before tokenisation/lexicon lookup.
+    text = re.sub(r"(?<=[а-яёА-ЯЁ])[+_](?=[а-яёА-ЯЁ])", "", text)
 
     # Step 7: collapse whitespace
     text = re.sub(r"[ \t]+", " ", text)

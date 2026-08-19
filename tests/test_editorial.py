@@ -77,3 +77,22 @@ class TestNoChange:
     def test_punctuation_preserved(self):
         text = "слово, другое."
         assert clean_text(text) == text
+
+
+class TestPhoneticMarkerRemoval:
+    """"+"/"_" glued between letters mark affricate/drawled pronunciation
+    (e.g. "чц+ево" for "чего", "не_т" for "нет") and must be deleted so the
+    surrounding halves rejoin into a single word."""
+
+    def test_plus_marker_removed(self):
+        assert clean_text("ничц+ево") == "ничцево"
+
+    def test_underscore_marker_removed(self):
+        assert clean_text("не_т") == "нет"
+
+    def test_underscore_marker_removed_mid_word(self):
+        assert clean_text("коне_чно") == "конечно"
+
+    def test_standalone_plus_not_removed(self):
+        # Not glued between Cyrillic letters — leave untouched.
+        assert clean_text("2 + 2") == "2 + 2"

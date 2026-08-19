@@ -227,6 +227,18 @@ class TestRegressionTranscriptLines:
             ("птичцка поёт", "птичка"),
             ("стращная неделя", "страшная"),
             ("церкофь большая", "церковь"),
+            # Phonetic "+"/"_" markers glued inside a word must be removed
+            # and the halves rejoined before further processing.
+            ("ничц+ево", "ничего"),
+            ("чц+его", "чего"),
+            ("Не_т", "Нет"),
+            ("Коне_чно", "Конечно"),
+            # Bracketed elicitation notes glued to a word must not gain
+            # spurious surrounding spaces.
+            ("Заго[в]еньё", "Заго[в]еньё"),
+            # Exact-match lexicon entries must preserve sentence-initial
+            # capitalisation instead of forcing lowercase.
+            ("Один день лета.", "Один день лета."),
         ],
     )
     def test_regression(self, norm, input_text, expected_substring):
