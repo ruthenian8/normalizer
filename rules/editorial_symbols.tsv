@@ -32,3 +32,7 @@
 \u201d	replace	»
 \u201e	replace	«
 \u201f	replace	»
+# Literal backslash stress mark (glued after the stressed letter)
+\	delete
+# Non-syllabic "л" glide marker: word-final "у%" → "л"
+у%	replace	л
